@@ -1,0 +1,77 @@
+===============================================================
+  WATCHTOWER — ASCII / POCHOIR / WEB
+  Flutgraben e.V. — Site annexe, tour d'observation du Mur
+  Démarré : 2026-06-03
+===============================================================
+
+DESCRIPTION
+-----------
+Créer un visuel de la tour d'observation (Wachturm) du site annexe
+de Flutgraben e.V. sous trois formes :
+  1. ASCII art — rendu texte de la tour
+  2. Pochoir — version imprimable / découpable
+  3. Web — intégration sur le nouveau site Flutgraben
+
+---------------------------------------------------------------
+PHASES & STATUT
+---------------------------------------------------------------
+
+[ ] PHASE 1 — Matière première
+      - Photos prises le 2026-06-02 (01_photo/)
+        · 5x photos mobiles (20260602_*)
+        · 1x photo de référence externe (Wachturm_LUE3.jpg)
+        · Fichiers retouchés : watch_tower_Seuil (.png / .tif / .pdf)
+      - Retouches en cours (02_retouche/)
+        · Plusieurs tentatives de seuillage HTML/canvas
+        · watch_tower_Seuil_photoshop.png = version Photoshop
+
+[ ] PHASE 2 — ASCII art (03_python/)
+      - ascii.py : script de conversion image → ASCII
+      - Dossier Image_inputh : images source pour le script
+      - Captures d'écran des résultats (capture_ecran/)
+      - Tests : chaton.html, lion.html (calibrage du rendu)
+
+[ ] PHASE 3 — Pochoir
+      - À partir du rendu ASCII (pas directement de la photo)
+      - Format : grand format — dimensions à définir
+      - Export : SVG ou PDF découpable
+
+[ ] PHASE 4 — Version web
+      - Intégration sur le nouveau site Flutgraben
+      - Format : à définir (SVG animé ? canvas ? image statique ?)
+      - Style : cohérent avec l'identité visuelle du site
+
+---------------------------------------------------------------
+TYPOGRAPHIE
+---------------------------------------------------------------
+
+Contrainte : monospace obligatoire pour l'ASCII art (alignement grille)
+Contrainte : libre de droit (OFL / domaine public)
+
+  'Share Tech Mono'  — terminal froid, surveillance          — Google Fonts OFL
+  'VT323'            — afficheur vintage années 70, mécanique — Google Fonts OFL
+  'Nixie One'        — tube Nixie, afficheur électronique     — Google Fonts OFL
+  'OCR-A'            — identification optique, fichiers Stasi  — domaine public
+
+  À éviter : Courier New, Consolas (propriétaires Microsoft)
+
+---------------------------------------------------------------
+NOTES & DÉCISIONS
+---------------------------------------------------------------
+
+2026-06-03 — Démarrage du suivi de projet.
+  · Retouche photo orientée vers seuillage (noir/blanc pur)
+    pour alimenter le script ASCII.
+  · Le pochoir sera généré à partir de l'ASCII (pas de la photo).
+  · Grand format envisagé pour le pochoir — dimensions à préciser.
+  · Script Python déjà en place — à évaluer sur les retouches.
+
+---------------------------------------------------------------
+FICHIERS CLÉS
+---------------------------------------------------------------
+
+01_photo/watch_tower_Seuil_photoshop.png  → meilleure base actuelle
+03_python/ascii.py                         → script de conversion
+02_retouche/watch_tower_Seuil_photoshop.html → aperçu rendu
+
+===============================================================
