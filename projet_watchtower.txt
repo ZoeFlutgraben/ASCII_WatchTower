@@ -9,32 +9,47 @@ DESCRIPTION
 Créer un visuel de la tour d'observation (Wachturm) du site annexe
 de Flutgraben e.V. sous trois formes :
   1. ASCII art — rendu texte de la tour
-  2. Pochoir — version imprimable / découpable
+  2. Pochoir — version imprimable / découpable (à partir de l'ASCII)
   3. Web — intégration sur le nouveau site Flutgraben
 
 ---------------------------------------------------------------
 PHASES & STATUT
 ---------------------------------------------------------------
 
-[ ] PHASE 1 — Matière première
+[x] PHASE 1 — Matière première
       - Photos prises le 2026-06-02 (01_photo/)
         · 5x photos mobiles (20260602_*)
         · 1x photo de référence externe (Wachturm_LUE3.jpg)
         · Fichiers retouchés : watch_tower_Seuil (.png / .tif / .pdf)
-      - Retouches en cours (02_retouche/)
-        · Plusieurs tentatives de seuillage HTML/canvas
-        · watch_tower_Seuil_photoshop.png = version Photoshop
+      - Retouches disponibles (02_retouche/)
+        · watch_tower_Seuil_photoshop.png — seuillage Photoshop, fond blanc
+        · Wachturm_LUE3.png — vue frontale, structure architecturale lisible
+        · Versions inversées disponibles pour les deux
+      - Image active dans Image_inputh/ : Wachturm_LUE3_invert.png
 
-[ ] PHASE 2 — ASCII art (03_python/)
-      - ascii.py : script de conversion image → ASCII
-      - Dossier Image_inputh : images source pour le script
-      - Captures d'écran des résultats (capture_ecran/)
-      - Tests : chaton.html, lion.html (calibrage du rendu)
+[~] PHASE 2 — ASCII art (03_python/)
+      - ascii.py : script de conversion image → ASCII + HTML
+      - app.py   : interface Streamlit (réglages en temps réel)
+
+      Charsets disponibles (pochoir-safe — pas de formes vides intérieures) :
+        · surveillance — mix lignes + blocs, lisible à distance
+        · box_drawing  — tracés de grille, structure architecturale
+        · barbed       — diagonales et croisements, évoque le grillage
+        · brutalist    — dégradé de blocs pleins, béton DDR
+        · minimal      — espace + bloc plein uniquement
+
+      Effets CSS disponibles :
+        · -webkit-text-stroke — épaissit les traits
+        · filter: blur() contrast() — soude les formes proches
+
+      Export :
+        · PNG — capture html2canvas (fidèle au rendu CSS)
+        · Impression / PDF — bouton "Ouvrir pour impression" → Ctrl+P
 
 [ ] PHASE 3 — Pochoir
       - À partir du rendu ASCII (pas directement de la photo)
       - Format : grand format — dimensions à définir
-      - Export : SVG ou PDF découpable
+      - Export final : PDF via impression navigateur
 
 [ ] PHASE 4 — Version web
       - Intégration sur le nouveau site Flutgraben
@@ -45,33 +60,47 @@ PHASES & STATUT
 TYPOGRAPHIE
 ---------------------------------------------------------------
 
-Contrainte : monospace obligatoire pour l'ASCII art (alignement grille)
+Contrainte : monospace obligatoire (alignement de la grille ASCII)
 Contrainte : libre de droit (OFL / domaine public)
+Contrainte : doit couvrir les plages Unicode box drawing (U+2500–U+257F)
+             et block elements (U+2580–U+259F)
 
-  'Share Tech Mono'  — terminal froid, surveillance          — Google Fonts OFL
-  'VT323'            — afficheur vintage années 70, mécanique — Google Fonts OFL
-  'Nixie One'        — tube Nixie, afficheur électronique     — Google Fonts OFL
-  'OCR-A'            — identification optique, fichiers Stasi  — domaine public
+  Fonts disponibles dans 04_font/ :
+    'VT323'           — terminal CP437, couvre box drawing + block elements — OFL
+    'Share Tech Mono' — terminal froid, couverture partielle               — OFL
+
+  Recommandées (à télécharger si besoin) :
+    'DejaVu Sans Mono' — référence Unicode, couverture complète            — libre
+    'Noto Sans Mono'   — couverture universelle (fallback)                 — OFL
 
   À éviter : Courier New, Consolas (propriétaires Microsoft)
+  À éviter : Nixie One, OCR-A (non monospace ou couverture insuffisante)
 
 ---------------------------------------------------------------
 NOTES & DÉCISIONS
 ---------------------------------------------------------------
 
 2026-06-03 — Démarrage du suivi de projet.
-  · Retouche photo orientée vers seuillage (noir/blanc pur)
-    pour alimenter le script ASCII.
+  · Retouche photo orientée vers seuillage (noir/blanc pur).
   · Le pochoir sera généré à partir de l'ASCII (pas de la photo).
   · Grand format envisagé pour le pochoir — dimensions à préciser.
-  · Script Python déjà en place — à évaluer sur les retouches.
+  · ascii_magic gère le ratio d'aspect en interne — pas de correction manuelle.
+
+2026-06-03 — Interface Streamlit (app.py) mise en place.
+  · Paramètres éditables en temps réel : charset, colonnes, font,
+    taille, monochrome, stroke, blur/contrast.
+  · Export PNG via html2canvas (capture CSS fidèle).
+  · Export PDF via impression navigateur (Ctrl+P depuis nouvel onglet).
 
 ---------------------------------------------------------------
 FICHIERS CLÉS
 ---------------------------------------------------------------
 
-01_photo/watch_tower_Seuil_photoshop.png  → meilleure base actuelle
-03_python/ascii.py                         → script de conversion
-02_retouche/watch_tower_Seuil_photoshop.html → aperçu rendu
+03_python/ascii.py              → script de conversion (batch)
+03_python/app.py                → interface Streamlit interactive
+03_python/Image_inputh/         → images source actives pour le script
+02_retouche/Wachturm_LUE3.png   → meilleure base (vue frontale)
+02_retouche/watch_tower_Seuil_photoshop.png → base alternative (seuillage dur)
+04_font/VT323/VT323-Regular.ttf → font principale
 
 ===============================================================

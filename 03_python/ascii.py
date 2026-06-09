@@ -63,11 +63,30 @@ charset    = surveillance
 #charset = tuple(chr(c) for c in range(0x12000, 0x1200A))
 
 # — Paramètres html —
-FONT_SIZE  = '40px'
-FONT       = 'DejaVu Sans Mono'        # 'VT323' | 'Share Tech Mono' # DejaVu Sans Mono, Consolas, Liberation Mono, Lucida
+FONT_SIZE    = '40px'
+FONT         = 'DejaVu Sans Mono'      # DejaVu Sans Mono, Consolas, Liberation Mono, Lucida
+
+# — Effets d'épaississement —
+STROKE       = '2px green'   # -webkit-text-stroke : épaissit les traits  ex: '1px black'
+FILTER       = '1px'            # blur+contrast : soude les formes proches   ex: 'blur(1px) contrast(20)'
+
 charset_html = tuple(f'&#{ord(c)};' for c in charset)
 
-
+def build_styles() -> str:
+    styles = (
+        'display: inline-block;'
+        'border-width: 0px 0px;'
+        'border-color: black;'
+        'border-style: none;'
+        'background-color: white;'
+        'color: black;'
+        f'font-size: {FONT_SIZE};'
+        f'font-family: {FONT};'
+        f'-webkit-text-stroke: {STROKE};'
+    )
+    if FILTER:
+        styles += f'filter: {FILTER};'
+    return styles
 
 
 for image_path in images:
@@ -84,15 +103,6 @@ for image_path in images:
         columns=COLUMNS,
         monochrome=MONO,
         char=charset_html,
-        styles= (
-				'display: inline-block;'
-				'border-width: 0px 0px;'
-				'border-color: black;'
-				'border-style: none;'
-				'background-color: white;'
-				'color: black;'
-				f'font-size: {FONT_SIZE};'
-				f'font-family: {FONT};'
-		),
+        styles=build_styles(),
         auto_open = True)
     inject_font_face(out_path, FONT)
