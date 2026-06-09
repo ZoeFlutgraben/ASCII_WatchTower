@@ -184,6 +184,93 @@ def _shapely_to_d(geom) -> str:
     polys = geom.geoms if isinstance(geom, (MultiPolygon, GeometryCollection)) else []
     return ' '.join(poly_to_d(g) for g in polys if isinstance(g, Polygon))
 
+def _remove_touching_smaller(merged_path):
+    """Pour chaque paire d'éléments en contact (distance=0), supprime le plus petit."""
+    import pathops
+    from fontTools.pens.recordingPen import RecordingPen
+    from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
+    from shapely.ops import unary_union
+
+    # 1. Extraire les sous-chemins comme polygones shapely
+    rec = RecordingPen()
+    merged_path.draw(rec)
+
+    polygons: list = []
+    current: list[tuple[float, float]] = []
+
+    for op, args in rec.value:
+        if op == 'moveTo':
+            current = [args[0]]
+        elif op == 'lineTo':
+            current.append(args[0])
+        elif op == 'curveTo':
+            for pt in _cubic_pts(current[-1], *args):
+                current.append(pt)
+        elif op in ('closePath', 'endPath'):
+            if len(current) >= 3:
+                poly = Polygon(current)
+                if poly.is_valid and not poly.is_empty:
+                    polygons.append(poly)
+            current = []
+
+    if len(polygons) < 2:
+        return merged_path
+
+    # 2. Trier par aire décroissante ; supprimer le plus petit de chaque paire en contact
+    order   = sorted(range(len(polygons)), key=lambda i: polygons[i].area, reverse=True)
+    removed: set[int] = set()
+
+    for i, idx_a in enumerate(order):
+        if idx_a in removed:
+            continue
+        a        = polygons[idx_a]
+        ab       = a.bounds  # (minx, miny, maxx, maxy)
+        for idx_b in order[i + 1:]:
+            if idx_b in removed:
+                continue
+            b  = polygons[idx_b]
+            bb = b.bounds
+            # Filtre bbox rapide avant le calcul de distance shapely
+            if ab[2] < bb[0] or bb[2] < ab[0] or ab[3] < bb[1] or bb[3] < ab[1]:
+                continue
+            if a.distance(b) == 0.0:
+                removed.add(idx_b)  # idx_b a toujours une aire ≤ idx_a
+
+    # 3. Reconstruire avec les polygones restants
+    kept = [polygons[i] for i in range(len(polygons)) if i not in removed]
+    if not kept:
+        return merged_path
+
+    union = unary_union(kept)
+
+    # 4. Convertir en pathops.Path
+    new_path = pathops.Path()
+    pen      = new_path.getPen()
+
+    def add_ring(coords):
+        pts = list(coords)
+        if pts and pts[0] == pts[-1]:
+            pts = pts[:-1]
+        if len(pts) < 3:
+            return
+        pen.moveTo(pts[0])
+        for pt in pts[1:]:
+            pen.lineTo(pt)
+        pen.closePath()
+
+    geoms = [union] if isinstance(union, Polygon) else (
+        list(union.geoms) if isinstance(union, (MultiPolygon, GeometryCollection)) else []
+    )
+    for geom in geoms:
+        if isinstance(geom, Polygon):
+            add_ring(geom.exterior.coords)
+            for interior in geom.interiors:
+                add_ring(interior.coords)
+
+    pathops.simplify(new_path, clockwise=True)
+    return new_path
+
+
 def _buffer_and_merge(merged_path, glyph_set, stroke_w: float) -> str:
     """Expand chaque contour de merged_path de stroke_w/2, puis union shapely."""
     from fontTools.pens.recordingPen import RecordingPen
@@ -219,7 +306,8 @@ def _buffer_and_merge(merged_path, glyph_set, stroke_w: float) -> str:
     union = unary_union(union)  # re-fusionner après le buffer
     return _shapely_to_d(union)
 
-def export_svg_merged(lines: list[str], font_size: int, stroke_w: float = 0.0) -> bytes | None:
+def export_svg_merged(lines: list[str], font_size: int, stroke_w: float = 0.0,
+                      remove_touching: bool = False) -> bytes | None:
     # VT323 / Share Tech Mono ne couvrent pas les caractères box-drawing unicode.
     # L'export SVG utilise toujours DejaVu Sans Mono qui a une couverture unicode complète.
     font_path = FONT_FILES['DejaVu Sans Mono']
@@ -265,6 +353,9 @@ def export_svg_merged(lines: list[str], font_size: int, stroke_w: float = 0.0) -
 
         # Union booléenne de tous les sous-chemins
         pathops.simplify(merged, clockwise=True)
+
+        if remove_touching:
+            merged = _remove_touching_smaller(merged)
 
         if stroke_w > 0:
             d = _buffer_and_merge(merged, glyph_set, stroke_w)
@@ -371,9 +462,16 @@ with st.sidebar:
         st.caption("DejaVu Sans Mono · couverture unicode complète")
         svg_stroke = st.slider("Stroke (px)", 0.0, 4.0, 0.0, step=0.1,
                                help="Épaissit les formes pour combler les espaces entre caractères")
+        remove_touching = st.toggle(
+            "Supprimer éléments se touchant",
+            value=False,
+            help="Pour chaque paire d'éléments en contact, supprime le plus petit",
+        )
         if st.button("Générer SVG", use_container_width=True):
             with st.spinner("Fusion des glyphes..."):
-                st.session_state['svg_merged'] = export_svg_merged(lines, font_size, svg_stroke)
+                st.session_state['svg_merged'] = export_svg_merged(
+                    lines, font_size, svg_stroke, remove_touching
+                )
         if st.session_state.get('svg_merged'):
             st.download_button(
                 "Télécharger SVG", data=st.session_state['svg_merged'],
