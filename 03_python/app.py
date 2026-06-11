@@ -8,7 +8,7 @@ from ascii_magic import AsciiArt
 # — Chemins —
 SCRIPT_DIR = Path(__file__).parent
 IMAGE_DIR  = SCRIPT_DIR / 'Image_inputh'
-FONT_DIR   = SCRIPT_DIR.parent / '04_font'
+FONT_DIR   = SCRIPT_DIR / 'font'
 SUPPORTED  = ('*.png', '*.jpg', '*.jpeg', '*.bmp', '*.tiff', '*.webp')
 
 FONT_FILES = {

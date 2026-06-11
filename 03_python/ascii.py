@@ -10,7 +10,7 @@ images = [p for ext in SUPPORTED for p in IMAGE_DIR.glob(ext)]
 OUTPUT_DIR = Path('.')
 
 # — Fonts locales —
-FONT_DIR = Path(__file__).parent.parent / '04_font'
+FONT_DIR = Path(__file__).parent / 'font'
 FONT_FACES = {
     'VT323':           FONT_DIR / 'VT323'           / 'VT323-Regular.ttf',
     'Share Tech Mono': FONT_DIR / 'Share_Tech_Mono' / 'ShareTechMono-Regular.ttf',
